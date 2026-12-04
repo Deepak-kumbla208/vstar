@@ -18,7 +18,7 @@
   }
 
   var dropdown = document.querySelector('.dropdown');
-  if (dropdown) {
+  if (dropdown && !dropdown.classList.contains('dropdown-mega')) {
     document.addEventListener('click', function (e) {
       if (dropdown.open && !dropdown.contains(e.target)) dropdown.open = false;
     });
@@ -27,6 +27,62 @@
         dropdown.open = false;
         dropdown.querySelector('summary').focus();
       }
+    });
+  }
+
+  // Services panel (mega_menu): opens when the mouse rests on "Services", closes when it leaves.
+  // Click, Enter and Escape work as before; touch screens open it with a tap.
+  var mega = document.querySelector('.dropdown-mega');
+  if (mega) {
+    var summary = mega.querySelector('summary');
+    var hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var openTimer, closeTimer, warmed = false;
+    var show = function () {
+      clearTimeout(closeTimer);
+      mega.classList.remove('is-closing');
+      mega.open = true;
+    };
+    var hide = function (now) {
+      clearTimeout(openTimer);
+      if (!mega.open) return;
+      if (now || calm.matches) { mega.classList.remove('is-closing'); mega.open = false; return; }
+      mega.classList.add('is-closing');
+      closeTimer = setTimeout(function () { mega.open = false; mega.classList.remove('is-closing'); }, 160);
+    };
+    // fetch the small photos as soon as the mouse nears the menu, so they are there when it opens
+    var warm = function () {
+      if (warmed) return;
+      warmed = true;
+      mega.querySelectorAll('img').forEach(function (img) { img.loading = 'eager'; });
+    };
+    document.querySelector('.main-nav').addEventListener('mouseenter', warm);
+    mega.addEventListener('mouseenter', function () {
+      if (!hoverable.matches) return;
+      clearTimeout(closeTimer);
+      if (mega.open) { mega.classList.remove('is-closing'); return; }
+      openTimer = setTimeout(show, 90);
+    });
+    mega.addEventListener('mouseleave', function () {
+      if (!hoverable.matches) return;
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(hide, 220);
+    });
+    summary.addEventListener('click', function (e) {
+      e.preventDefault();
+      warm();
+      // a mouse click while the panel is already open from hovering keeps it open
+      if (e.detail > 0 && hoverable.matches) { show(); return; }
+      if (mega.open && !mega.classList.contains('is-closing')) hide(); else show();
+    });
+    document.addEventListener('click', function (e) {
+      if (mega.open && !mega.contains(e.target)) hide();
+    });
+    mega.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !mega.contains(e.relatedTarget)) hide();
+    });
+    mega.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mega.open) { hide(true); summary.focus(); }
     });
   }
 

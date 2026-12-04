@@ -602,3 +602,90 @@ body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
     .trial-form-dropdowns .field option[value=""] { color: var(--muted); font-weight: 400; }
   }
 }
+
+/* mega_menu: the Services menu opens on hover as a wide panel under the header,
+   with a small photo beside each service. Nav links get a green underline instead of a grey box. */
+.trial-mega-menu .main-nav > ul > li > a,
+.trial-mega-menu .main-nav summary { position: relative; }
+.trial-mega-menu .main-nav > ul > li > a:hover,
+.trial-mega-menu .main-nav summary:hover { background: none; }
+.trial-mega-menu .main-nav > ul > li > a::after,
+.trial-mega-menu .main-nav summary::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px;
+  background: var(--green); transform: scaleX(0); transition: transform 0.25s var(--ease);
+}
+.trial-mega-menu .main-nav > ul > li > a:hover::after,
+.trial-mega-menu .main-nav > ul > li > a[aria-current="page"]::after,
+.trial-mega-menu .main-nav summary:hover::after,
+.trial-mega-menu .main-nav summary.is-current::after,
+.trial-mega-menu .dropdown[open] summary::after { transform: scaleX(1); }
+.trial-mega-menu .main-nav summary.is-current,
+.trial-mega-menu .dropdown[open] summary { color: var(--green-dark); }
+
+.dropdown-mega { position: static; }
+/* lets the pointer travel from "Services" down to the panel without it closing */
+.dropdown-mega[open] summary::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 2rem; }
+
+.mega {
+  position: absolute; left: 0; right: 0; top: 100%;
+  background: var(--white); border-top: 1px solid var(--line);
+  box-shadow: 0 28px 48px -28px rgba(11, 35, 69, 0.4);
+}
+.mega-inner {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  padding-top: 22px; padding-bottom: 26px;
+}
+.mega-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; list-style: none; padding-right: 32px; }
+.mega-aside { list-style: none; display: grid; align-content: start; gap: 4px; padding-left: 32px; border-left: 1px solid var(--line); }
+
+.main-nav .mega-item {
+  display: flex; align-items: center; gap: 16px; width: 100%;
+  padding: 10px; border-radius: var(--radius);
+  font-size: 1rem; font-weight: 500; color: var(--navy); text-decoration: none;
+  transition: background-color 0.15s var(--ease);
+}
+.main-nav .mega-item:hover, .main-nav .mega-item:focus-visible { background: var(--bg); color: var(--navy); }
+.mega-thumb { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 10px; overflow: hidden; background: var(--bg-2); }
+.mega-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.mega-item:hover .mega-thumb img { transform: scale(1.08); }
+.mega-text { display: block; min-width: 0; }
+.mega-name { display: block; font-size: 0.975rem; font-weight: 700; line-height: 1.3; color: var(--navy); transition: color 0.15s var(--ease); }
+.nowrap, .mega-name .nowrap { white-space: nowrap; }
+.mega-blurb { display: block; margin-top: 3px; font-size: 0.85rem; line-height: 1.45; color: var(--muted); }
+.mega-item:hover .mega-name, .mega-item[aria-current="page"] .mega-name { color: var(--green-dark); }
+.mega-name .icon { display: inline-block; margin-left: 6px; vertical-align: -0.15em; color: var(--green-dark); transition: transform 0.2s var(--ease); }
+.mega-item:hover .mega-name .icon { transform: translateX(3px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the panel rolls down from under the header, the rows follow just behind it */
+  @keyframes mega-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -60px 0); } }
+  @keyframes mega-up { from { clip-path: inset(0 0 -60px 0); } to { clip-path: inset(0 0 100% 0); } }
+  @keyframes mega-row { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .dropdown-mega[open] .mega { animation: mega-down 0.32s var(--ease); }
+  .dropdown-mega[open].is-closing .mega { animation: mega-up 0.16s ease-in forwards; }
+  .dropdown-mega[open] .mega-item { animation: mega-row 0.4s var(--ease) backwards; }
+  .dropdown-mega[open] .mega-list li:nth-child(1) .mega-item, .dropdown-mega[open] .mega-list li:nth-child(2) .mega-item { animation-delay: 0.06s; }
+  .dropdown-mega[open] .mega-list li:nth-child(3) .mega-item, .dropdown-mega[open] .mega-list li:nth-child(4) .mega-item { animation-delay: 0.1s; }
+  .dropdown-mega[open] .mega-list li:nth-child(5) .mega-item, .dropdown-mega[open] .mega-list li:nth-child(6) .mega-item { animation-delay: 0.14s; }
+  .dropdown-mega[open] .mega-aside .mega-item { animation-delay: 0.12s; }
+}
+
+/* trade_photos: a small photo beside each trade on the Other services page.
+   Phones: photo beside the heading, text below. Wider screens: photo on the left of heading and text. */
+.trade-photo {
+  grid-area: photo; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 10px; background: var(--bg-2);
+}
+.trial-trade-photos .service-rows > li {
+  grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-areas: "photo title" "body body";
+  column-gap: 18px; align-items: center;
+}
+.trial-trade-photos .service-rows > li > h2 { grid-area: title; }
+.trial-trade-photos .service-rows > li > div { grid-area: body; }
+@media (min-width: 600px) {
+  .trial-trade-photos .service-rows > li {
+    grid-template-columns: 10rem minmax(0, 1fr); grid-template-areas: "photo title" "photo body";
+    column-gap: 28px; align-items: start; align-content: start;
+  }
+  .trial-trade-photos .service-rows > li > div { margin-top: 2px; }
+}
